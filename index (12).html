@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>LIEBE Team App</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #050913;
+      --panel: #0c1324;
+      --panel-2: #121c33;
+      --border: #20304f;
+      --text: #eef4ff;
+      --muted: #8ea3c8;
+      --accent: #3b82f6;
+      --accent-2: #2563eb;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 18px; }
+    .wrap.wide { max-width: 1040px; }
+    .card {
+      background: rgba(12, 19, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7ea6f5;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(59,130,246,0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59,130,246,0.35);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brand-row { display: flex; align-items: center; gap: 14px; }
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+      flex: 0 0 auto;
+    }
+    .brand-logo.sm { width: 40px; height: 40px; border-radius: 12px; }
+    .hero-title {
+      font-size: clamp(28px, 5vw, 38px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 14px 0 10px;
+    }
+    .hero-title span { color: #60a5fa; }
+    .role-list { display: grid; gap: 10px; margin-top: 12px; }
+    .role-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+    }
+    .role-card:hover { border-color: #4f7de8; transform: translateY(-1px); }
+    .role-card.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+    .role-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .role-title { font-weight: 700; font-size: 15px; color: var(--text); }
+    .role-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .footer-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(142, 163, 200, 0.15);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dot-ok { color: var(--ok); font-weight: 700; }
+    label { display: block; font-size: 13px; color: #c7d5ee; font-weight: 600; margin-bottom: 6px; }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    button {
+      cursor: pointer;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button:hover { background: var(--accent-2); }
+    button.ghost { background: transparent; border-color: var(--border); }
+    button.ghost:hover { background: rgba(255,255,255,0.04); }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #04130d; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 10px; }
+    .hidden { display: none !important; }
+    a.action-link {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #172540;
+      border: 1px solid var(--border);
+      color: #bfdbfe;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="wrapContainer" class="wrap">
+    <!-- LOGIN VIEW (Claude-style Role Selector + Real Supabase Auth) -->
+    <div id="loginView">
+      <div class="card">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
+              <path d="M16 12H27V40H49V52H16V12Z" fill="#ffffff"/>
+              <path d="M27 12L35 20V40H49L56 48H27V12Z" fill="#34d399"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:0.03em;">LIEBE</div>
+            <div class="eyebrow" style="margin:2px 0 0;">TECHNOLOGIES &bull; TEAM PWA</div>
+          </div>
+        </div>
+
+        <h1 class="hero-title">One Workspace for Your <span>Entire Team.</span></h1>
+        <p class="muted">
+          Select your role to pre-fill your work email, then sign in with your real Supabase password.
+          Role-based access and Row-Level Security stay enforced.
+        </p>
+
+        <div class="eyebrow" style="margin-top:18px;">QUICK ROLE SELECT (PRE-FILLS EMAIL)</div>
+        <div id="roleCards" class="role-list">
+          <button type="button" class="role-card" data-role="founder" data-email="shrivastav.om.2006@gmail.com">
+            <div class="role-icon" style="background:rgba(245,158,11,0.16);color:#fbbf24;">&#128081;</div>
+            <div>
+              <div class="role-title">Founder / Admin</div>
+              <div class="role-sub">Full Access &bull; All 4 Modules</div>
+            </div>
+          </button>
+
+          <button type="button" class="role-card" data-role="sales" data-email="">
+            <div class="role-icon" style="background:rgba(16,185,129,0.16);color:#34d399;">&#128222;</div>
+            <div>
+              <div class="role-title">Jeetu bhai</div>
+              <div class="role-sub">Sales &amp; Outreach &bull; Leads</div>
+            </div>
+          </button>
+
+          <button type="button" class="role-card" data-role="qa" data-email="priteshroshanbehera@gmail.com">
+            <div class="role-icon" style="background:rgba(59,130,246,0.16);color:#60a5fa;">&#128027;</div>
+            <div>
+              <div class="role-title">Pritesh</div>
+              <div class="role-sub">App QA &amp; Testing &bull; Founder Reports</div>
+            </div>
+          </button>
+
+          <button type="button" class="role-card" data-role="publishing" data-email="">
+            <div class="role-icon" style="background:rgba(14,165,233,0.16);color:#38bdf8;">&#128640;</div>
+            <div>
+              <div class="role-title">Himanshu</div>
+              <div class="role-sub">Store &amp; Handover &bull; Publishing</div>
+            </div>
+          </button>
+
+          <button type="button" class="role-card" data-role="reels" data-email="">
+            <div class="role-icon" style="background:rgba(236,72,153,0.16);color:#f472b6;">&#127916;</div>
+            <div>
+              <div class="role-title">Reels Partner</div>
+              <div class="role-sub">Reels &amp; Payout &bull; Isolated View</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="footer-meta">
+          <span><span class="dot-ok">&#9679;</span> Supabase Auth + RLS Active</span>
+          <span>v1.1 &bull; PWA Ready</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">MEMBER SIGN IN</div>
+        <h2 style="font-size:22px;">Email &amp; Password</h2>
+        <p class="muted">Real Supabase account password required. Selecting a role above only fills the email field.</p>
+
+        <form id="loginForm" style="display:grid;gap:12px;margin-top:14px;">
+          <div>
+            <label for="email">Team Email</label>
+            <input id="email" type="email" placeholder="name@company.com" required />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="Enter your password" required />
+          </div>
+          <button type="submit">Enter Team App</button>
+        </form>
+        <div id="loginError" class="err"></div>
+      </div>
+    </div>
+
+    <!-- APP VIEW -->
+    <div id="appView" class="hidden">
+      <div class="card between">
+        <div class="brand-row">
+          <div class="brand-logo sm" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+              <path d="M16 12H27V40H49V52H16V12Z" fill="#ffffff"/>
+              <path d="M27 12L35 20V40H49L56 48H27V12Z" fill="#34d399"/>
+            </svg>
+          </div>
+          <div>
+            <div class="row">
+              <h1 style="font-size:20px;margin:0;">LIEBE Team App</h1>
+              <span id="roleBadge" class="badge">role</span>
+            </div>
+            <div id="userMeta" class="muted" style="margin-top:4px;"></div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="ghost">Logout</button>
+      </div>
+
+      <div id="tabsBar" class="tabs"></div>
+
+      <!-- SALES / LEADS -->
+      <section id="tab-sales" class="card hidden">
+        <h2>Leads &amp; Local Outreach</h2>
+        <p class="muted">Online + local numbers, call counter, aur tick marks.</p>
+        <form id="leadForm" class="row" style="margin-top:12px;">
+          <select id="leadSource">
+            <option value="local">Local</option>
+            <option value="online">Online</option>
+          </select>
+          <input id="leadName" placeholder="Lead / Business name" required style="flex:1;min-width:180px;" />
+          <input id="leadPhone" placeholder="+91..." style="min-width:130px;" />
+          <input id="leadEmail" type="email" placeholder="email@domain.com" style="min-width:170px;" />
+          <button type="submit">+ Add Lead</button>
+        </form>
+        <div id="leadsList"></div>
+      </section>
+
+      <!-- QA -->
+      <section id="tab-qa" class="card hidden">
+        <h2>QA Testing &amp; Founder Reports</h2>
+        <p class="muted">Specs verify karein, tick mark lagayein, aur bugs/missing items Founder ko report karein.</p>
+        <form id="qaForm" class="row" style="margin-top:12px;">
+          <input id="qaTitle" placeholder="Checklist item / feature" required style="flex:1;min-width:200px;" />
+          <input id="qaSpec" placeholder="Request/Email ref" />
+          <button type="submit">+ Add Check</button>
+        </form>
+        <div id="qaList"></div>
+      </section>
+
+      <!-- PUBLISHING / HANDOVER -->
+      <section id="tab-publishing" class="card hidden">
+        <h2>Store Publishing &amp; Handover</h2>
+        <p class="muted">Play Store, App Store, client account setup, aur final handover checklist.</p>
+        <form id="handoverForm" class="row" style="margin-top:12px;">
+          <input id="clientName" placeholder="Client / App name" required style="flex:1;min-width:220px;" />
+          <button type="submit">+ Add Handover</button>
+        </form>
+        <div id="handoverList"></div>
+      </section>
+
+      <!-- REELS & PAYOUTS -->
+      <section id="tab-reels" class="card hidden">
+        <h2>Instagram Reels &amp; Payouts</h2>
+        <p class="muted">Sirf Founder aur Reels Partner ke liye &mdash; leads, QA aur handovers hidden hain.</p>
+        <form id="reelsForm" class="row" style="margin-top:12px;">
+          <input id="monthLabel" placeholder="e.g. Jan 2027" required />
+          <input id="reelsCount" type="number" min="0" placeholder="Reels count" value="0" style="width:120px;" />
+          <input id="monthlyRevenue" type="number" min="0" step="0.01" placeholder="Monthly revenue" value="0" style="width:150px;" />
+          <select id="payoutMode">
+            <option value="rev_share_10">10% Revenue Share</option>
+            <option value="fixed_monthly">Fixed Monthly</option>
+            <option value="per_reel">Per Reel</option>
+          </select>
+          <input id="fixedAmount" type="number" min="0" step="0.01" placeholder="Fixed / Per-reel &#8377;" value="0" style="width:150px;" />
+          <button type="submit">+ Save Month</button>
+        </form>
+        <div id="reelsList"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://bkzrfdjoftmlwmnnsbam.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_tOlMtYjDTSnlpUepgRLceA_ClQib7ov";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ROLE_TABS = {
+      founder: [
+        { id: "sales", label: "Leads (Jeetu bhai)" },
+        { id: "qa", label: "QA (Pritesh)" },
+        { id: "publishing", label: "Handover (Himanshu)" },
+        { id: "reels", label: "Reels & Payouts" }
+      ],
+      sales: [{ id: "sales", label: "My Leads" }],
+      qa: [{ id: "qa", label: "QA Checklist" }],
+      publishing: [{ id: "publishing", label: "Store Handovers" }],
+      reels: [{ id: "reels", label: "Reels & Payouts" }]
+    };
+
+    let currentUser = null;
+    let currentRole = null;
+    let activeTab = null;
+
+    const wrapContainer = document.getElementById("wrapContainer");
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const tabsBar = document.getElementById("tabsBar");
+    const emailInput = document.getElementById("email");
+
+    document.querySelectorAll(".role-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".role-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        if (card.dataset.email) {
+          emailInput.value = card.dataset.email;
+          document.getElementById("password").focus();
+        } else {
+          emailInput.value = "";
+          emailInput.focus();
+        }
+      });
+    });
+
+    function showTab(tabId) {
+      const allowed = (ROLE_TABS[currentRole] || []).map(t => t.id);
+      if (!allowed.includes(tabId)) return;
+      activeTab = tabId;
+      document.querySelectorAll(".tabs .tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      ["sales", "qa", "publishing", "reels"].forEach(id => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tabId);
+      });
+      loadActiveTabData();
+    }
+
+    async function bootSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        wrapContainer.classList.remove("wide");
+        loginView.classList.remove("hidden");
+        appView.classList.add("hidden");
+        return;
+      }
+      currentUser = session.user;
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", currentUser.id)
+        .single();
+
+      if (error || !profile) {
+        document.getElementById("loginError").textContent = "Profile/role assigned nahi hai. Founder se profiles table check karwayein.";
+        await sb.auth.signOut();
+        return;
+      }
+
+      currentRole = profile.role;
+      wrapContainer.classList.add("wide");
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      document.getElementById("roleBadge").textContent = currentRole;
+      document.getElementById("userMeta").textContent = `${profile.full_name} • ${currentUser.email}`;
+
+      const allowedTabs = ROLE_TABS[currentRole] || [];
+      tabsBar.innerHTML = allowedTabs.map(t =>
+        `<button class="ghost tab" data-tab="${t.id}">${t.label}</button>`
+      ).join("");
+      tabsBar.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => showTab(btn.dataset.tab));
+      });
+      if (allowedTabs.length) showTab(allowedTabs[0].id);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginError").textContent = "";
+      const email = emailInput.value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("loginError").textContent = error.message;
+        return;
+      }
+      await bootSession();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      currentUser = null;
+      currentRole = null;
+      location.reload();
+    });
+
+    async function loadActiveTabData() {
+      if (activeTab === "sales") await loadLeads();
+      if (activeTab === "qa") await loadQA();
+      if (activeTab === "publishing") await loadHandovers();
+      if (activeTab === "reels") await loadReels();
+    }
+
+    async function loadLeads() {
+      const { data, error } = await sb.from("leads").select("*").order("created_at", { ascending: false });
+      const el = document.getElementById("leadsList");
+      if (error) { el.innerHTML = `<div class="err">${error.message}</div>`; return; }
+      el.innerHTML = (data || []).map(l => `
+        <div class="item between">
+          <div>
+            <strong>${l.name}</strong> <span class="badge">${l.source}</span>
+            <div class="muted">${l.phone || ""} ${l.email ? "• " + l.email : ""} • Calls: ${l.called_count}</div>
+          </div>
+          <div class="row">
+            ${l.phone ? `<a class="action-link" href="tel:${l.phone}">Call</a>` : ""}
+            ${l.email ? `<a class="action-link" href="mailto:${l.email}">Email</a>` : ""}
+            <button class="ghost" onclick="incCall('${l.id}', ${l.called_count})">+1 Call</button>
+            <button class="${l.checked ? "ok" : "ghost"}" onclick="toggleLead('${l.id}', ${!l.checked})">${l.checked ? "✓ Done" : "Mark Tick"}</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">Abhi koi lead nahi hai.</p>`;
+    }
+
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from("leads").insert({
+        source: document.getElementById("leadSource").value,
+        name: document.getElementById("leadName").value.trim(),
+        phone: document.getElementById("leadPhone").value.trim() || null,
+        email: document.getElementById("leadEmail").value.trim() || null,
+        created_by: currentUser.id
+      });
+      e.target.reset();
+      loadLeads();
+    });
+
+    window.incCall = async (id, count) => {
+      await sb.from("leads").update({ called_count: count + 1, status: "called" }).eq("id", id);
+      loadLeads();
+    };
+    window.toggleLead = async (id, checked) => {
+      await sb.from("leads").update({ checked, status: checked ? "closed" : "followup" }).eq("id", id);
+      loadLeads();
+    };
+
+    async function loadQA() {
+      const { data, error } = await sb.from("qa_checks").select("*").order("updated_at", { ascending: false });
+      const el = document.getElementById("qaList");
+      if (error) { el.innerHTML = `<div class="err">${error.message}</div>`; return; }
+      el.innerHTML = (data || []).map(q => `
+        <div class="item">
+          <div class="between">
+            <div>
+              <strong>${q.title}</strong> <span class="badge">${q.status}</span>
+              <div class="muted">${q.spec_source || ""}</div>
+            </div>
+            <button class="${q.checked ? "ok" : "ghost"}" onclick="toggleQA('${q.id}', ${!q.checked})">${q.checked ? "✓ Tested" : "Tick Tested"}</button>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <input id="rep-${q.id}" value="${q.report_to_founder || ""}" placeholder="Report missing feature / bug to Founder..." style="flex:1;" />
+            <button class="ghost" onclick="sendQAReport('${q.id}')">Report to Founder</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">Koi QA check nahi hai.</p>`;
+    }
+
+    document.getElementById("qaForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from("qa_checks").insert({
+        title: document.getElementById("qaTitle").value.trim(),
+        spec_source: document.getElementById("qaSpec").value.trim() || null
+      });
+      e.target.reset();
+      loadQA();
+    });
+
+    window.toggleQA = async (id, checked) => {
+      await sb.from("qa_checks").update({ checked, status: checked ? "verified" : "pending", updated_at: new Date().toISOString() }).eq("id", id);
+      loadQA();
+    };
+    window.sendQAReport = async (id) => {
+      const report = document.getElementById("rep-" + id).value.trim();
+      await sb.from("qa_checks").update({ report_to_founder: report, status: "bug_found", updated_at: new Date().toISOString() }).eq("id", id);
+      loadQA();
+    };
+
+    async function loadHandovers() {
+      const { data, error } = await sb.from("handovers").select("*").order("updated_at", { ascending: false });
+      const el = document.getElementById("handoverList");
+      if (error) { el.innerHTML = `<div class="err">${error.message}</div>`; return; }
+      el.innerHTML = (data || []).map(h => `
+        <div class="item">
+          <strong>${h.client_name}</strong>
+          <div class="row" style="margin-top:8px;">
+            <button class="${h.play_store_done ? "ok" : "ghost"}" onclick="toggleHO('${h.id}','play_store_done',${!h.play_store_done})">Play Store</button>
+            <button class="${h.app_store_done ? "ok" : "ghost"}" onclick="toggleHO('${h.id}','app_store_done',${!h.app_store_done})">App Store</button>
+            <button class="${h.client_account_ready ? "ok" : "ghost"}" onclick="toggleHO('${h.id}','client_account_ready',${!h.client_account_ready})">Client Account</button>
+            <button class="${h.handover_done ? "ok" : "ghost"}" onclick="toggleHO('${h.id}','handover_done',${!h.handover_done})">Handover Done</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">Koi handover nahi hai.</p>`;
+    }
+
+    document.getElementById("handoverForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from("handovers").insert({ client_name: document.getElementById("clientName").value.trim() });
+      e.target.reset();
+      loadHandovers();
+    });
+
+    window.toggleHO = async (id, field, val) => {
+      await sb.from("handovers").update({ [field]: val, updated_at: new Date().toISOString() }).eq("id", id);
+      loadHandovers();
+    };
+
+    function calcPayout(r) {
+      if (r.payout_mode === "rev_share_10") return (Number(r.monthly_revenue || 0) * 0.10).toFixed(2);
+      if (r.payout_mode === "per_reel") return (Number(r.reels_count || 0) * Number(r.fixed_amount || 0)).toFixed(2);
+      return Number(r.fixed_amount || 0).toFixed(2);
+    }
+
+    async function loadReels() {
+      const { data, error } = await sb.from("reels_payouts").select("*").order("updated_at", { ascending: false });
+      const el = document.getElementById("reelsList");
+      if (error) { el.innerHTML = `<div class="err">${error.message}</div>`; return; }
+      el.innerHTML = (data || []).map(r => `
+        <div class="item between">
+          <div>
+            <strong>${r.month_label}</strong> <span class="badge">${r.payout_mode}</span>
+            <div class="muted">Reels: ${r.reels_count} • Revenue: ₹${r.monthly_revenue} • Payout: <strong>₹${calcPayout(r)}</strong></div>
+          </div>
+          ${currentRole === "founder" ? `<button class="${r.paid ? "ok" : "ghost"}" onclick="togglePaid('${r.id}',${!r.paid})">${r.paid ? "Paid ✓" : "Mark Paid"}</button>` : `<span class="badge">${r.paid ? "Paid" : "Pending"}</span>`}
+        </div>
+      `).join("") || `<p class="muted">Koi payout record nahi hai.</p>`;
+    }
+
+    document.getElementById("reelsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from("reels_payouts").insert({
+        month_label: document.getElementById("monthLabel").value.trim(),
+        reels_count: Number(document.getElementById("reelsCount").value || 0),
+        monthly_revenue: Number(document.getElementById("monthlyRevenue").value || 0),
+        payout_mode: document.getElementById("payoutMode").value,
+        fixed_amount: Number(document.getElementById("fixedAmount").value || 0)
+      });
+      e.target.reset();
+      loadReels();
+    });
+
+    window.togglePaid = async (id, paid) => {
+      await sb.from("reels_payouts").update({ paid, updated_at: new Date().toISOString() }).eq("id", id);
+      loadReels();
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    bootSession();
+  </script>
+</body>
+</html>
