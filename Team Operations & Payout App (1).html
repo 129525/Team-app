@@ -1,0 +1,380 @@
+<!-- ... existing code ... -->
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client v2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+<!-- ... existing code ... -->
+      <!-- Brand Header -->
+      <div class="text-center mb-8">
+        <div class="flex items-center justify-center gap-2 mb-4 flex-wrap">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Phase 1 • Anti-Cheat Team Ops</span>
+          </div>
+          <button
+            onclick="openSupabaseSettings()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition"
+            title="Configure Supabase Project URL & Anon Key"
+          >
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Supabase Settings</span>
+          </button>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          LIEBE <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Operations Hub</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
+          Select your profile card and sign in with your real <span class="text-indigo-300 font-semibold">Supabase Auth</span> password.
+        </p>
+        <div id="supabase-status-banner" class="hidden mt-4 max-w-lg mx-auto p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between gap-3">
+          <span class="text-left"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 inline mr-1"></i>Supabase URL / Anon Key not configured yet.</span>
+          <button onclick="openSupabaseSettings()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 font-semibold text-amber-100">Configure</button>
+        </div>
+      </div>
+<!-- ... existing code ... -->
+        <form onsubmit="handleLogin(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Supabase Auth Password</label>
+            <input
+              id="login-password-input"
+              type="password"
+              placeholder="Enter your Supabase password"
+              autocomplete="current-password"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              required
+            />
+          </div>
+          <div id="login-error-box" class="hidden p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs"></div>
+          <button
+            id="login-submit-btn"
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-indigo-600/20"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Sign In to Workspace</span>
+          </button>
+        </form>
+<!-- ... existing code ... -->
+          <!-- 1-Min Auto-Tick Badge -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-mono text-amber-300" title="Audit log only — auto-ticks never alter package scope or payouts">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="hidden md:inline text-slate-400 font-sans text-[11px]">Auto-Tick:</span>
+            <span id="autotick-timer">01:00</span>
+          </div>
+
+          <button onclick="openSupabaseSettings()" class="flex items-center gap-1.5 p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition" title="Supabase Settings">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-cyan-400"></i>
+          </button>
+
+          <button onclick="logout()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sign Out</span>
+          </button>
+<!-- ... existing code ... -->
+  <!-- ======================== SUPABASE SETTINGS MODAL ======================== -->
+  <div id="supabase-settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-cyan-400"></i>
+          Supabase Connection Settings
+        </h3>
+        <button onclick="closeSupabaseSettings()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">
+        Paste your Supabase <strong class="text-slate-200">Project URL</strong> and <strong class="text-slate-200">Anon (public) Key</strong> from <em>Project Settings → API</em>. Stored locally in this browser.
+      </p>
+      <form onsubmit="saveSupabaseSettings(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Supabase Project URL</label>
+          <input id="sb-url-input" type="url" placeholder="https://xxxxxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" required />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Supabase Anon (Public) Key</label>
+          <textarea id="sb-key-input" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-cyan-500" required></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSupabaseSettings()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Save & Connect
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================== UPGRADE MODAL ======================== -->
+<!-- ... existing code ... -->
+  <script>
+    // =========================================================================
+    // 0. SUPABASE CONFIG (Edit here OR use the "Supabase Settings" gear icon)
+    // =========================================================================
+    const SUPABASE_CONFIG_KEY = 'liebe_ops_supabase_cfg_v1';
+    const SUPABASE_URL = '';      // Optional hardcode: 'https://YOUR-PROJECT.supabase.co'
+    const SUPABASE_ANON_KEY = ''; // Optional hardcode: 'YOUR-PUBLIC-ANON-KEY'
+
+    let supabaseClient = null;
+
+    function getSupabaseConfig() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(SUPABASE_CONFIG_KEY) || '{}'); } catch (e) {}
+      return {
+        url: (saved.url || SUPABASE_URL || '').trim(),
+        anonKey: (saved.anonKey || SUPABASE_ANON_KEY || '').trim()
+      };
+    }
+
+    function initSupabaseClient() {
+      const cfg = getSupabaseConfig();
+      const banner = document.getElementById('supabase-status-banner');
+      if (cfg.url && cfg.anonKey && window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+        if (banner) banner.classList.add('hidden');
+        return true;
+      }
+      supabaseClient = null;
+      if (banner) banner.classList.remove('hidden');
+      return false;
+    }
+
+    function openSupabaseSettings() {
+      const cfg = getSupabaseConfig();
+      document.getElementById('sb-url-input').value = cfg.url;
+      document.getElementById('sb-key-input').value = cfg.anonKey;
+      document.getElementById('supabase-settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSupabaseSettings() {
+      document.getElementById('supabase-settings-modal').classList.add('hidden');
+    }
+
+    function saveSupabaseSettings(e) {
+      e.preventDefault();
+      const url = document.getElementById('sb-url-input').value.trim();
+      const anonKey = document.getElementById('sb-key-input').value.trim();
+      localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify({ url, anonKey }));
+      const ok = initSupabaseClient();
+      closeSupabaseSettings();
+      if (ok) {
+        showToast('Supabase connected! You can now sign in with your real password.', 'success');
+      } else {
+        showToast('Could not initialize Supabase client. Check URL & Anon Key.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 1. CORE LOCKED CONSTANTS (6 SKUs, 5 Team Members, 100% Profit Split)
+    // =========================================================================
+    const STORAGE_KEY = 'liebe_ops_state_v1';
+<!-- ... existing code ... -->
+    const TEAM_MEMBERS = [
+      {
+        id: 'founder',
+        name: 'Founder (Om)',
+        shortName: 'Om',
+        email: 'shrivastav.om.2006@gmail.com',
+        role: 'Admin / Oversight',
+        shareText: '36% Net Profit',
+        color: 'from-indigo-500 to-purple-600',
+        badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        icon: 'crown',
+      },
+      {
+        id: 'jeetu',
+        name: 'Jeetu bhai',
+        shortName: 'Jeetu bhai',
+        email: 'Jitenasnani1@gmail.com',
+        role: 'Sales & Handover',
+        shareText: '18% Net Profit',
+        color: 'from-amber-500 to-orange-600',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        icon: 'phone-call',
+      },
+      {
+        id: 'pritesh',
+        name: 'Pritesh',
+        shortName: 'Pritesh',
+        email: 'priteshroshanbehera@gmail.com',
+        role: 'QA & Preview',
+        shareText: '12% Net Profit',
+        color: 'from-cyan-500 to-blue-600',
+        badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        icon: 'check-square',
+      },
+      {
+        id: 'himanshu',
+        name: 'Himanshu',
+        shortName: 'Himanshu',
+        email: 'himanshudhangar961@gmail.com',
+        role: 'Setup & Store',
+        shareText: '12% Net Profit',
+        color: 'from-emerald-500 to-teal-600',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        icon: 'server',
+      },
+      {
+        id: 'bhavya',
+        name: 'Bhavya',
+        shortName: 'Bhavya',
+        email: null, // Email pending — add later
+        role: 'Reels Partner',
+        shareText: '12% + 3 Reels/wk',
+        color: 'from-pink-500 to-rose-600',
+        badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+        icon: 'video',
+      }
+    ];
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 3. LOGIN (REAL SUPABASE AUTH) & 1-MINUTE AUTO-TICK
+    // =========================================================================
+    function renderLoginCards() {
+      const grid = document.getElementById('profile-cards-grid');
+      grid.innerHTML = TEAM_MEMBERS.map(m => `
+        <button
+          onclick="selectProfile('${m.id}')"
+          class="text-left glass-card rounded-2xl p-4 sm:p-5 hover:border-indigo-500/70 hover:bg-slate-800/80 transition group relative overflow-hidden ${selectedLoginMember?.id === m.id ? 'ring-2 ring-indigo-500 border-indigo-500' : ''}"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${m.color} flex items-center justify-center text-white shadow-lg shrink-0">
+              <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${m.badgeClass}">${m.shareText}</span>
+          </div>
+          <h3 class="mt-3 font-bold text-white text-base group-hover:text-indigo-200 transition">${m.name}</h3>
+          <p class="text-xs text-slate-400 mt-0.5">${m.role}</p>
+          <p class="text-[11px] font-mono ${m.email ? 'text-slate-500' : 'text-amber-400/90'} mt-2 truncate">${m.email || 'Email pending — add later'}</p>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function selectProfile(memberId) {
+      selectedLoginMember = TEAM_MEMBERS.find(m => m.id === memberId);
+      const errBox = document.getElementById('login-error-box');
+      if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+      renderLoginCards();
+      const box = document.getElementById('login-password-box');
+      const avatar = document.getElementById('login-avatar');
+      avatar.className = `w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white text-lg bg-gradient-to-br ${selectedLoginMember.color}`;
+      avatar.innerHTML = `<i data-lucide="${selectedLoginMember.icon}" class="w-5 h-5"></i>`;
+      document.getElementById('login-name').textContent = selectedLoginMember.name;
+      document.getElementById('login-email').textContent = selectedLoginMember.email || 'Email pending — add later';
+      document.getElementById('login-password-input').value = '';
+      box.classList.remove('hidden');
+      document.getElementById('login-password-input').focus();
+      lucide.createIcons({ nodes: [box] });
+    }
+
+    function clearLoginSelection() {
+      selectedLoginMember = null;
+      document.getElementById('login-password-box').classList.add('hidden');
+      renderLoginCards();
+    }
+
+    function enterWorkspace(member) {
+      currentUser = member;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('topbar-role-badge').textContent = currentUser.role;
+      document.getElementById('topbar-user-subtitle').textContent = `${currentUser.name} • ${currentUser.email || 'Email pending'}`;
+      addAuditLog(currentUser.name, 'Signed in via Supabase Auth to role-isolated workspace.');
+      startAutoTick();
+      renderWorkspace();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (!selectedLoginMember) return;
+      const errBox = document.getElementById('login-error-box');
+      const btn = document.getElementById('login-submit-btn');
+      errBox.classList.add('hidden');
+
+      if (!selectedLoginMember.email) {
+        errBox.textContent = 'Bhavya ka email abhi pending hai — pehle Supabase Auth mein account banakar TEAM_MEMBERS mein email add karein.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (!supabaseClient) {
+        errBox.textContent = 'Supabase URL aur Anon Key configure nahi hain. Upar "Supabase Settings" button par click karke paste karein.';
+        errBox.classList.remove('hidden');
+        openSupabaseSettings();
+        return;
+      }
+
+      const password = document.getElementById('login-password-input').value;
+      btn.disabled = true;
+      btn.innerHTML = `<span>Signing in...</span>`;
+
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: selectedLoginMember.email,
+          password
+        });
+
+        if (error) {
+          errBox.textContent = error.message || 'Invalid email or password.';
+          errBox.classList.remove('hidden');
+          showToast(error.message || 'Login failed', 'error');
+          return;
+        }
+
+        const authedEmail = (data?.user?.email || '').toLowerCase();
+        const matched = TEAM_MEMBERS.find(m => m.email && m.email.toLowerCase() === authedEmail) || selectedLoginMember;
+        enterWorkspace(matched);
+        showToast(`Welcome, ${matched.shortName}!`, 'success');
+      } catch (err) {
+        errBox.textContent = 'Network/Auth error: ' + (err.message || err);
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="log-in" class="w-4 h-4"></i><span>Sign In to Workspace</span>`;
+        lucide.createIcons({ nodes: [btn] });
+      }
+    }
+
+    async function logout() {
+      if (autoTickInterval) clearInterval(autoTickInterval);
+      if (currentUser) {
+        addAuditLog(currentUser.name, 'Signed out.');
+      }
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+      currentUser = null;
+      selectedLoginMember = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password-box').classList.add('hidden');
+      renderLoginCards();
+      showToast('Signed out cleanly.', 'info');
+    }
+
+    async function restoreSession() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const email = data?.session?.user?.email;
+        if (!email) return;
+        const matched = TEAM_MEMBERS.find(m => m.email && m.email.toLowerCase() === email.toLowerCase());
+        if (matched) {
+          enterWorkspace(matched);
+          showToast(`Session restored for ${matched.shortName}`, 'success');
+        }
+      } catch (e) {
+        console.error('Session restore failed', e);
+      }
+    }
+<!-- ... existing code ... -->
+    // Boot
+    renderLoginCards();
+    initSupabaseClient();
+    restoreSession();
+  </script>
+</body>
+</html>
