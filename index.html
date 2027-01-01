@@ -374,7 +374,7 @@
         id: 'bhavya',
         name: 'Bhavya',
         shortName: 'Bhavya',
-        email: 'bhavya00024@gmail.com'
+        email: 'bhavya00024@gmail.com',
         role: 'Reels Partner',
         shareText: '12% + 3 Reels/wk',
         color: 'from-pink-500 to-rose-600',
@@ -727,7 +727,13 @@
         </div>`;
     }
 
-    function incrementJeetuCall() { state.counters.jeetuCalls++; addAuditLog('Jeetu bhai', `Logged client call (#${state.counters.jeetuCalls}).`); showToast('Call logged!', 'success'); renderWorkspace(); }
+    function incrementJeetuCall() {
+      state.counters.jeetuCalls++;
+      saveState();
+      addAuditLog('Jeetu bhai', `Logged client call (#${state.counters.jeetuCalls}).`);
+      showToast('Call logged!', 'success');
+      renderWorkspace();
+    }
     function createNewOrder(e) {
       e.preventDefault();
       const clientName = document.getElementById('order-client').value.trim();
@@ -887,6 +893,7 @@
       state.upgradeInvoices.push({ id: 'UPG-' + Date.now().toString().slice(-4), projectId: p.id, fromPackageId: oldPkg.id, toPackageId: newPkg.id, diffAmount: newPkg.price - oldPkg.price, createdAt: nowTimestamp() });
       p.packageId = newPkg.id; p.price = newPkg.price; p.status = 'qa_pending';
       newPkg.deliverables.forEach(d => { if (p.qaChecks[d] === undefined) p.qaChecks[d] = false; if (p.setupChecks[d] === undefined) p.setupChecks[d] = false; });
+      saveState();
       closeUpgradeModal(); showToast(`Upgraded to ${newPkg.name}!`, 'success'); renderWorkspace();
     }
 
@@ -900,7 +907,9 @@
           const email = data?.session?.user?.email;
           if (email) {
             const matched = TEAM_MEMBERS.find(m => m.email && m.email.toLowerCase() === email.toLowerCase());
-            if (matched) enterWorkspace(matched);
+            if (matched) {
+              enterWorkspace(matched);
+            }
           }
         } catch (e) { console.warn('Session restore skipped:', e); }
       }
